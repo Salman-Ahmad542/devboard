@@ -1,0 +1,34 @@
+
+
+name: CD 
+  
+on:
+ workflows_run:
+    
+    workflows: ['CI']
+    
+    types: [completed]
+
+    branches:
+      - 'test'
+
+jobs:
+
+  deploy:
+
+     - name: code checkout
+       uses: actions/checkout@v7
+
+     - name: copy example env to main env         
+       run: cp .env.example .env
+
+     - name: Docker Setup [Login]
+       uses: docker/login-action@v4
+       with:
+        username: ${{ vars.DOCKERHUB_USERNAME }}
+        password: ${{ secrets.DOCKERHUB_TOKEN }}
+     
+     - name: deploy the containers with Docker compose
+       run: |
+            docker compose pull
+            docker compose up -d
