@@ -1,0 +1,50 @@
+# i have to lint , build , test the code for froentend and backend 
+# then push the image to DockerHub 
+
+name: CI 
+
+on: 
+  push: 
+    branches: [test]
+
+jobs:
+   froentend:
+   # Git runner
+      runs-on: ubuntu-latest
+      steps:
+          - name: checkout code
+            uses: actions/checkout@v7
+        
+          - name: setup Nodejs
+            uses: actions/setup-node@v6
+            with:
+              node-version: '20'
+              cache: npm
+              cache-dependency-path: froentend/package-lock.json
+
+          - name: install npm package
+            run: npm install
+            working-directory: froentend
+
+          - name: Run Linter
+            run: npm run lint
+            working-directory: froentend       
+          - name: Run test 
+            run: npm run test
+            working-directory: froentend
+
+          - name: Docker setup [login]
+            uses: docker/login-ction@v4
+            with:
+              username: ${{var.DOCKERHUB_USERNAME}}
+              password: ${{secret.DOCKERHUB_TOKEN}}
+
+          - name: Docker Build and push 
+            uses: docker/build-push-action@v7
+            with:
+              push: true
+              tages: ${{var.DOCKERHUB_USERNAME}}/devborad-froentend:letest
+                   
+
+      
+         
