@@ -3,19 +3,15 @@
 name: CD 
   
 on:
- workflows_run:
+  workflows_call:
     
-    workflows: ['CI']
-    
-    types: [completed]
-
-    branches:
-      - 'test'
-
 jobs:
 
   deploy:
-
+   
+    runs-on: self-hosted
+    steps:
+    
      - name: code checkout
        uses: actions/checkout@v7
 
